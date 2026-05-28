@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Sam du Vin de Luxe</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rouge:#8B0000;--rouge-vif:#C0392B;--or:#D4AF37;--or-clair:#F0C040;--noir:#080808;--texte-clair:#F5E6D3;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Montserrat',sans-serif;background:var(--noir);color:var(--texte-clair);min-height:100vh;}
+
+header{background:linear-gradient(135deg,#050505 0%,#150000 40%,#050505 100%);border-bottom:2px solid var(--or);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;min-height:70px;flex-wrap:wrap;gap:0.5rem;}
+.logo-area{display:flex;align-items:center;gap:0.8rem;}
+.logo-img-wrap{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--or);background:#1A0000;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.logo-img-wrap img{width:100%;height:100%;object-fit:cover;}
+.logo-text h1{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--or);letter-spacing:2px;}
+.logo-text p{font-size:0.58rem;letter-spacing:3px;color:var(--or-clair);opacity:0.7;text-transform:uppercase;}
+.hdr-right{display:flex;align-items:center;gap:0.8rem;}
+.btn-shop{background:rgba(139,0,0,0.5);border:1px solid var(--or);color:var(--or);font-family:'Montserrat',sans-serif;font-size:0.72rem;letter-spacing:2px;padding:0.45rem 1rem;cursor:pointer;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;}
+.btn-shop:hover{background:rgba(192,57,43,0.6);}
+.btn-logout{background:rgba(60,0,0,0.5);border:1px solid rgba(192,57,43,0.4);color:rgba(231,76,60,0.8);font-family:'Montserrat',sans-serif;font-size:0.68rem;letter-spacing:1.5px;padding:0.4rem 0.8rem;cursor:pointer;text-transform:uppercase;}
+.btn-logout:hover{background:rgba(139,0,0,0.6);color:#E74C3C;}
+
+/* AUTH */
+.auth-screen{display:flex;align-items:center;justify-content:center;min-height:80vh;padding:2rem;}
+.auth-box{background:linear-gradient(160deg,#160808,#1E0A0A);border:2px solid var(--or);padding:2.5rem;max-width:400px;width:100%;text-align:center;}
+.auth-box h2{font-family:'Playfair Display',serif;color:var(--or);font-size:1.5rem;margin-bottom:0.5rem;}
+.auth-box p{color:rgba(245,230,211,0.55);font-size:0.78rem;margin-bottom:1.5rem;}
+.auth-inp{width:100%;background:rgba(0,0,0,0.45);border:1px solid rgba(212,175,55,0.28);color:var(--texte-clair);padding:0.8rem 1rem;font-size:0.9rem;outline:none;margin-bottom:0.9rem;text-align:center;letter-spacing:4px;font-family:'Montserrat',sans-serif;}
+.auth-inp:focus{border-color:var(--or);}
+.auth-sub{width:100%;background:var(--rouge);border:1px solid var(--or);color:var(--or);padding:0.8rem;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:0.85rem;letter-spacing:2px;transition:all 0.3s;text-transform:uppercase;}
+.auth-sub:hover{background:var(--rouge-vif);}
+.auth-err{color:#E74C3C;margin-top:0.8rem;font-size:0.78rem;display:none;}
+.lock-icon{font-size:3rem;margin-bottom:1rem;display:block;}
+
+/* ADMIN PANEL */
+.admin-main{display:none;padding:1.8rem 1.5rem;max-width:1300px;margin:0 auto;}
+.panel-title{font-family:'Playfair Display',serif;color:var(--or);font-size:1.8rem;margin-bottom:0.3rem;}
+.panel-sub{font-size:0.75rem;color:rgba(212,175,55,0.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:1.8rem;}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:2px solid rgba(212,175,55,0.25);margin-bottom:1.8rem;flex-wrap:wrap;}
+.tab{background:none;border:none;color:rgba(245,230,211,0.5);font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;padding:0.7rem 1.2rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.3s;}
+.tab:hover{color:var(--or);}
+.tab.active{color:var(--or);border-bottom-color:var(--or);background:rgba(212,175,55,0.06);}
+
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* CARDS STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:linear-gradient(160deg,#160808,#1E0A0A);border:1px solid rgba(212,175,55,0.2);padding:1.2rem;text-align:center;}
+.stat-card .sv{font-family:'Playfair Display',serif;font-size:2rem;color:var(--or);display:block;}
+.stat-card .sl{font-size:0.68rem;letter-spacing:2px;color:rgba(245,230,211,0.5);text-transform:uppercase;margin-top:0.3rem;}
+
+/* ADD PRODUCT FORM */
+.form-wrap{background:linear-gradient(160deg,#100606,#180808);border:1px solid rgba(212,175,55,0.2);padding:1.5rem;margin-bottom:2rem;}
+.form-wrap h3{font-family:'Playfair Display',serif;color:var(--or);font-size:1.1rem;margin-bottom:1.3rem;padding-bottom:0.7rem;border-bottom:1px solid rgba(212,175,55,0.15);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr;}}
+.fg{margin-bottom:0;}
+.fg label{display:block;font-size:0.65rem;letter-spacing:2px;color:var(--or);text-transform:uppercase;margin-bottom:0.35rem;}
+.fg input,.fg select,.fg textarea{width:100%;background:rgba(0,0,0,0.45);border:1px solid rgba(212,175,55,0.25);color:var(--texte-clair);padding:0.6rem 0.9rem;font-family:'Montserrat',sans-serif;font-size:0.82rem;outline:none;transition:border-color 0.3s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--or);}
+.fg select option{background:#160808;}
+.upload-label{display:flex;align-items:center;gap:0.5rem;background:rgba(0,60,120,0.45);border:1px solid rgba(100,160,255,0.3);color:#7EC8FF;padding:0.55rem 0.9rem;cursor:pointer;font-size:0.72rem;letter-spacing:1px;width:100%;}
+.upload-label:hover{background:rgba(0,80,150,0.55);}
+.photo-preview{margin-top:0.5rem;display:none;}
+.photo-preview img{max-height:90px;max-width:110px;object-fit:contain;border:1px solid rgba(212,175,55,0.25);}
+.btn-add-prod{background:linear-gradient(135deg,#005500,#003300);border:1px solid var(--or);color:var(--or);padding:0.75rem 2rem;font-family:'Montserrat',sans-serif;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;margin-top:1rem;}
+.btn-add-prod:hover{background:linear-gradient(135deg,#007700,#005500);}
+
+/* PRODUCT TABLE */
+.prod-table-wrap{background:linear-gradient(160deg,#100606,#180808);border:1px solid rgba(212,175,55,0.2);overflow:hidden;}
+.prod-table-wrap h3{font-family:'Playfair Display',serif;color:var(--or);font-size:1.1rem;padding:1.2rem 1.4rem;border-bottom:1px solid rgba(212,175,55,0.15);}
+.search-admin{display:flex;align-items:center;gap:0.5rem;padding:0.8rem 1.4rem;border-bottom:1px solid rgba(212,175,55,0.1);}
+.search-admin input{background:rgba(0,0,0,0.4);border:1px solid rgba(212,175,55,0.2);color:var(--texte-clair);padding:0.5rem 0.8rem;font-family:'Montserrat',sans-serif;font-size:0.8rem;outline:none;flex:1;max-width:300px;}
+.search-admin input:focus{border-color:var(--or);}
+.pthead{display:grid;grid-template-columns:65px 1fr 110px 140px 150px;gap:0.7rem;padding:0.6rem 1.4rem;font-size:0.62rem;letter-spacing:1.5px;color:rgba(212,175,55,0.6);text-transform:uppercase;border-bottom:1px solid rgba(212,175,55,0.15);}
+.prow{display:grid;grid-template-columns:65px 1fr 110px 140px 150px;gap:0.7rem;align-items:center;padding:0.7rem 1.4rem;border-bottom:1px solid rgba(212,175,55,0.06);transition:background 0.2s;}
+.prow:hover{background:rgba(212,175,55,0.03);}
+.prow-img-cell{width:60px;height:70px;display:flex;align-items:center;justify-content:center;}
+.prow-img-cell img{max-width:58px;max-height:68px;object-fit:contain;}
+.prow-img-cell .pe{font-size:1.8rem;}
+.price-inp{background:rgba(0,0,0,0.45);border:1px solid rgba(212,175,55,0.25);color:var(--or);padding:0.4rem 0.6rem;width:100%;font-size:0.82rem;text-align:right;outline:none;font-family:'Montserrat',sans-serif;}
+.price-inp:focus{border-color:var(--or);}
+.action-col{display:flex;flex-direction:column;gap:0.3rem;}
+.btn-sv{background:rgba(0,80,0,0.55);border:1px solid rgba(46,204,113,0.35);color:#2ECC71;padding:0.35rem 0.6rem;cursor:pointer;font-size:0.65rem;letter-spacing:0.5px;transition:all 0.2s;font-family:'Montserrat',sans-serif;}
+.btn-sv:hover{background:rgba(0,110,0,0.7);}
+.btn-photo-row{background:rgba(0,55,120,0.5);border:1px solid rgba(100,160,255,0.3);color:#7EC8FF;padding:0.35rem 0.6rem;cursor:pointer;font-size:0.62rem;text-align:center;display:block;transition:all 0.2s;}
+.btn-photo-row:hover{background:rgba(0,80,160,0.6);}
+.btn-dl{background:rgba(100,0,0,0.55);border:1px solid rgba(192,57,43,0.35);color:#E74C3C;padding:0.35rem 0.6rem;cursor:pointer;font-size:0.65rem;letter-spacing:0.5px;transition:all 0.2s;font-family:'Montserrat',sans-serif;}
+.btn-dl:hover{background:rgba(139,0,0,0.75);}
+
+/* LOGO SECTION */
+.logo-section{background:linear-gradient(160deg,#100606,#180808);border:1px solid rgba(212,175,55,0.2);padding:1.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+.logo-preview-big{width:80px;height:80px;border-radius:50%;overflow:hidden;border:2px solid var(--or);background:#1A0000;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;}
+.logo-preview-big img{width:100%;height:100%;object-fit:cover;}
+.logo-info h4{color:var(--or);font-size:0.85rem;margin-bottom:0.3rem;font-family:'Playfair Display',serif;}
+.logo-info p{color:rgba(245,230,211,0.5);font-size:0.72rem;margin-bottom:0.7rem;}
+
+/* WA INFO */
+.wa-box{background:rgba(37,211,102,0.07);border:1px solid rgba(37,211,102,0.2);padding:1.2rem;margin-top:1.2rem;}
+.wa-box h4{color:#25D366;font-size:0.85rem;margin-bottom:0.5rem;}
+.wa-box p{color:rgba(245,230,211,0.65);font-size:0.78rem;line-height:1.6;}
+.wa-num{color:#25D366;font-weight:700;font-size:1rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.8rem;right:1.8rem;background:linear-gradient(135deg,#004400,#002800);border:1px solid var(--or);color:var(--or);padding:0.9rem 1.3rem;font-size:0.8rem;z-index:3000;transform:translateY(80px);opacity:0;transition:all 0.4s;max-width:280px;line-height:1.4;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:700px){
+  .pthead,.prow{grid-template-columns:50px 1fr 90px 110px 120px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .pthead{display:none;}
+  .prow{grid-template-columns:50px 1fr 120px;gap:0.5rem;}
+  .prow .price-col,.prow .cat-col{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-img-wrap" id="logoWrap">🍷</div>
+    <div class="logo-text">
+      <h1>Sam du Vin de Luxe</h1>
+      <p>Panneau Administrateur</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <a href="sam_du_vin_de_luxe.html" class="btn-shop">← Voir la Boutique</a>
+    <button class="btn-logout" id="btnLogout" style="display:none" onclick="logout()">Déconnexion</button>
+  </div>
+</header>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-box">
+    <span class="lock-icon">🔐</span>
+    <h2>Espace Administrateur</h2>
+    <p>Entrez le mot de passe pour accéder au panneau de gestion</p>
+    <input class="auth-inp" type="password" id="aPwd" placeholder="••••••••" onkeypress="if(event.key==='Enter')doAuth()">
+    <button class="auth-sub" onclick="doAuth()">CONNEXION</button>
+    <p class="auth-err" id="authErr">Mot de passe incorrect. Réessayez.</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-main" id="adminMain">
+  <div class="panel-title">Panneau d'Administration</div>
+  <div class="panel-sub">Sam du Vin de Luxe — Gestion complète de la boutique</div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('products',this)">📦 Produits</button>
+    <button class="tab" onclick="switchTab('add',this)">➕ Ajouter Produit</button>
+    <button class="tab" onclick="switchTab('logo',this)">🖼 Logo & Paramètres</button>
+    <button class="tab" onclick="switchTab('stats',this)">📊 Statistiques</button>
+  </div>
+
+  <!-- TAB: PRODUCTS -->
+  <div class="tab-content active" id="tab-products">
+    <div class="prod-table-wrap">
+      <h3>Gérer les Produits & Prix</h3>
+      <div class="search-admin">
+        <span style="color:var(--or);opacity:0.6">🔍</span>
+        <input type="text" placeholder="Filtrer les produits..." oninput="filterAdmin(this.value)" id="adminSearch">
+        <span style="font-size:0.72rem;color:rgba(245,230,211,0.4);margin-left:auto" id="prodCount"></span>
+      </div>
+      <div class="pthead"><span>Photo</span><span>Produit</span><span>Catégorie</span><span>Prix (HTG)</span><span>Actions</span></div>
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <!-- TAB: ADD -->
+  <div class="tab-content" id="tab-add">
+    <div class="form-wrap">
+      <h3>➕ Ajouter un Nouveau Produit</h3>
+      <div class="form-grid">
+        <div class="fg"><label>Nom du Produit *</label><input type="text" id="nName" placeholder="Ex: Château Margaux 2020"></div>
+        <div class="fg"><label>Catégorie *</label>
+          <select id="nCat">
+            <option value="Vin Rouge">Vin Rouge</option><option value="Vin Blanc">Vin Blanc</option>
+            <option value="Vin Rosé">Vin Rosé</option><option value="Cognac">Cognac</option>
+            <option value="Whisky">Whisky</option><option value="Rhum">Rhum</option><option value="Autre">Autre</option>
+          </select>
+        </div>
+        <div class="fg"><label>Origine / Pays</label><input type="text" id="nOrigin" placeholder="Ex: France, Bordeaux"></div>
+        <div class="fg"><label>Prix (HTG) *</label><input type="number" id="nPrice" placeholder="Ex: 2500" min="1"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Description</label><textarea id="nDesc" rows="2" placeholder="Ex: Vin rouge sec, arômes de cerise noire et de vanille..."></textarea></div>
+        <div class="fg" style="grid-column:1/-1">
+          <label>Photo du Produit</label>
+          <label class="upload-label">
+            📁 Choisir une photo (JPG, PNG, WEBP)
+            <input type="file" accept="image/*" style="display:none" id="nPhoto" onchange="previewNew(this)">
+          </label>
+          <div class="photo-preview" id="nPreview"><img id="nPreviewImg"></div>
+        </div>
+      </div>
+      <button class="btn-add-prod" onclick="addProduct()">✦ Ajouter ce Produit à la Boutique</button>
+    </div>
+  </div>
+
+  <!-- TAB: LOGO & SETTINGS -->
+  <div class="tab-content" id="tab-logo">
+    <div class="logo-section">
+      <div class="logo-preview-big" id="logoBig">🍷</div>
+      <div class="logo-info">
+        <h4>Logo de la Boutique</h4>
+        <p>Ce logo apparaît dans le header de la boutique en ligne.</p>
+        <label class="upload-label" style="width:auto;display:inline-flex">
+          📁 Choisir un nouveau logo
+          <input type="file" accept="image/*" style="display:none" onchange="uploadLogo(this)">
+        </label>
+      </div>
+    </div>
+    <div class="wa-box" style="margin-top:1.2rem">
+      <h4>📱 Notifications WhatsApp</h4>
+      <p>Toutes les commandes client sont envoyées automatiquement en message WhatsApp sur le numéro :<br>
+      <span class="wa-num">+509 44 44 3630</span><br><br>
+      Le client reçoit un message de confirmation immédiat après sa commande.</p>
+    </div>
+    <div style="background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.15);padding:1.2rem;margin-top:1rem;font-size:0.78rem;color:rgba(245,230,211,0.6);">
+      <strong style="color:var(--or);display:block;margin-bottom:0.4rem;">🔑 Sécurité</strong>
+      Le mot de passe administrateur actuel est <code style="color:var(--or-clair);background:rgba(0,0,0,0.3);padding:0.1rem 0.4rem">sam2024</code>.<br>
+      Pour le modifier, changez la variable <code style="color:var(--or-clair)">ADMIN_PWD</code> dans le fichier <code style="color:var(--or-clair)">admin.html</code>.
+    </div>
+  </div>
+
+  <!-- TAB: STATS -->
+  <div class="tab-content" id="tab-stats">
+    <div class="stats-grid">
+      <div class="stat-card"><span class="sv" id="sTotalProd">0</span><span class="sl">Total Produits</span></div>
+      <div class="stat-card"><span class="sv" id="sTotalOrders">0</span><span class="sl">Commandes Envoyées</span></div>
+      <div class="stat-card"><span class="sv" id="sCategories">0</span><span class="sl">Catégories</span></div>
+    </div>
+    <div style="background:linear-gradient(160deg,#100606,#180808);border:1px solid rgba(212,175,55,0.2);padding:1.4rem;">
+      <h3 style="font-family:'Playfair Display',serif;color:var(--or);font-size:1.1rem;margin-bottom:1.2rem;">Produits par Catégorie</h3>
+      <div id="catChart"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_PWD='sam2024';
+const EMOJI_MAP={'Vin Rouge':'🍷','Vin Blanc':'🥂','Vin Rosé':'🌸','Cognac':'🥃','Whisky':'🥃','Rhum':'🍹','Autre':'🍾'};
+
+let products=JSON.parse(localStorage.getItem('sdvl_products')||'null')||[];
+let nextId=products.length?Math.max(...products.map(p=>p.id))+1:1;
+let adminSearch='';
+let newPhoto='';
+
+function save(){localStorage.setItem('sdvl_products',JSON.stringify(products));}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+function em(cat){return EMOJI_MAP[cat]||'🍾';}
+function fmt(n){return Number(n).toLocaleString('fr-HT')+' HTG';}
+
+function fileToB64(file){return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(file);});}
+
+// AUTH
+function doAuth(){
+  const v=document.getElementById('aPwd').value;
+  if(v===ADMIN_PWD){
+    document.getElementById('authScreen').style.display='none';
+    document.getElementById('adminMain').style.display='block';
+    document.getElementById('btnLogout').style.display='inline-flex';
+    loadLogo();renderAdmin();updateStats();
+  } else {
+    document.getElementById('authErr').style.display='block';
+    document.getElementById('aPwd').value='';
+  }
+}
+function logout(){
+  document.getElementById('authScreen').style.display='flex';
+  document.getElementById('adminMain').style.display='none';
+  document.getElementById('btnLogout').style.display='none';
+  document.getElementById('aPwd').value='';
+  document.getElementById('authErr').style.display='none';
+}
+
+// TABS
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='stats')updateStats();
+}
+
+// LOGO
+function loadLogo(){
+  const logo=localStorage.getItem('sdvl_logo');
+  if(logo){
+    ['logoWrap','logoBig'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover">`;
+    });
+  }
+}
+async function uploadLogo(input){
+  if(!input.files[0])return;
+  const b64=await fileToB64(input.files[0]);
+  localStorage.setItem('sdvl_logo',b64);
+  loadLogo();
+  toast('✓ Logo mis à jour avec succès!');
+}
+
+// ADD PRODUCT
+function previewNew(input){
+  if(!input.files[0])return;
+  fileToB64(input.files[0]).then(b64=>{
+    newPhoto=b64;
+    const prev=document.getElementById('nPreview');
+    document.getElementById('nPreviewImg').src=b64;
+    prev.style.display='block';
+  });
+}
+function addProduct(){
+  const name=document.getElementById('nName').value.trim();
+  const price=parseFloat(document.getElementById('nPrice').value);
+  if(!name){toast('⚠ Veuillez entrer le nom du produit');return;}
+  if(!price||price<=0){toast('⚠ Veuillez entrer un prix valide');return;}
+  const p={id:nextId++,name,category:document.getElementById('nCat').value,origin:document.getElementById('nOrigin').value.trim(),price,photo:newPhoto||'',desc:document.getElementById('nDesc').value.trim()};
+  products.push(p);save();renderAdmin();updateStats();
+  ['nName','nOrigin','nPrice','nDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nPreview').style.display='none';
+  newPhoto='';
+  toast('✓ "'+name+'" ajouté à la boutique!');
+  // Switch to products tab
+  switchTab('products',document.querySelector('.tab'));
+}
+
+// RENDER ADMIN LIST
+function filterAdmin(val){adminSearch=val.toLowerCase();renderAdmin();}
+
+function renderAdmin(){
+  const list=document.getElementById('adminList');
+  if(!list)return;
+  const filtered=products.filter(p=>!adminSearch||p.name.toLowerCase().includes(adminSearch)||p.category.toLowerCase().includes(adminSearch)||p.origin.toLowerCase().includes(adminSearch));
+  document.getElementById('prodCount').textContent=filtered.length+' / '+products.length+' produits';
+  if(!filtered.length){
+    list.innerHTML=`<div style="text-align:center;padding:2.5rem;color:rgba(212,175,55,0.4);font-size:0.85rem">Aucun produit trouvé</div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(p=>`
+    <div class="prow">
+      <div class="prow-img-cell">
+        ${p.photo?`<img src="${p.photo}" alt="${p.name}">`:`<span class="pe">${em(p.category)}</span>`}
+      </div>
+      <div>
+        <div style="color:var(--texte-clair);font-size:0.82rem;line-height:1.35;margin-bottom:0.15rem">${p.name}</div>
+        <div style="color:var(--or);font-size:0.65rem;opacity:0.6">${p.origin||'—'}</div>
+        <div style="color:var(--or);font-size:0.68rem;margin-top:0.1rem">${fmt(p.price)}</div>
+      </div>
+      <div class="cat-col" style="color:rgba(212,175,55,0.65);font-size:0.72rem">${p.category}</div>
+      <div class="price-col"><input type="number" class="price-inp" value="${p.price}" id="pr-${p.id}" min="1"></div>
+      <div class="action-col">
+        <button class="btn-sv" onclick="savePrice(${p.id})">💾 Sauver Prix</button>
+        <label class="btn-photo-row">
+          📷 Changer Photo
+          <input type="file" accept="image/*" style="display:none" onchange="changePhoto(${p.id},this)">
+        </label>
+        <button class="btn-dl" onclick="delProd(${p.id})">🗑 Supprimer</button>
+      </div>
+    </div>`).join('');
+}
+
+function savePrice(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const v=parseFloat(document.getElementById('pr-'+id).value);
+  if(!v||v<=0){toast('⚠ Prix invalide');return;}
+  p.price=v;save();
+  toast('✓ Prix de "'+p.name+'" mis à jour: '+fmt(v));
+}
+
+async function changePhoto(id,input){
+  if(!input.files[0])return;
+  const b64=await fileToB64(input.files[0]);
+  const p=products.find(x=>x.id===id);if(!p)return;
+  p.photo=b64;save();renderAdmin();
+  toast('✓ Photo de "'+p.name+'" mise à jour!');
+}
+
+function delProd(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  if(!confirm('Supprimer "'+p.name+'" définitivement?'))return;
+  products=products.filter(x=>x.id!==id);
+  // remove from cart too
+  let cart=JSON.parse(localStorage.getItem('sdvl_cart')||'[]');
+  cart=cart.filter(x=>x.id!==id);
+  localStorage.setItem('sdvl_cart',JSON.stringify(cart));
+  save();renderAdmin();updateStats();
+  toast('🗑 "'+p.name+'" supprimé');
+}
+
+// STATS
+function updateStats(){
+  document.getElementById('sTotalProd').textContent=products.length;
+  document.getElementById('sTotalOrders').textContent=localStorage.getItem('sdvl_orders')||'0';
+  const cats=[...new Set(products.map(p=>p.category))];
+  document.getElementById('sCategories').textContent=cats.length;
+  // Category chart
+  const chart=document.getElementById('catChart');
+  if(!chart)return;
+  const counts={};
+  products.forEach(p=>{counts[p.category]=(counts[p.category]||0)+1;});
+  const max=Math.max(...Object.values(counts),1);
+  chart.innerHTML=Object.entries(counts).map(([cat,count])=>`
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.7rem;">
+      <div style="width:110px;font-size:0.75rem;color:rgba(245,230,211,0.7);text-align:right;flex-shrink:0">${em(cat)} ${cat}</div>
+      <div style="flex:1;background:rgba(0,0,0,0.3);height:22px;border-radius:1px;overflow:hidden">
+        <div style="height:100%;width:${(count/max*100)}%;background:linear-gradient(90deg,var(--rouge),var(--rouge-vif));transition:width 0.6s"></div>
+      </div>
+      <div style="width:30px;font-size:0.78rem;color:var(--or);font-weight:600">${count}</div>
+    </div>`).join('');
+}
+
+loadLogo();
+</script>
+</body>
+</html>
